@@ -1,4 +1,7 @@
-# app/routes/books.py — placeholder
-from flask import Blueprint
-books_bp = Blueprint("books", __name__, url_prefix="/api/books")
+from flask import Blueprint, jsonify
 
+auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
+
+@auth_bp.route("/login", methods=["POST"])
+def login():
+    return jsonify({"message": "Login successful placeholder"}), 200

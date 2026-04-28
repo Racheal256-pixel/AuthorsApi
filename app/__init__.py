@@ -1,26 +1,32 @@
-# app/__init__.py
 from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
-from flask_jwt_extended import JWTManager
+from app.extensions import db, migrate
 from .config import Config
-
-db = SQLAlchemy()
-jwt = JWTManager()
 
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
 
     db.init_app(app)
-    jwt.init_app(app)
+    migrate.init_app(app, db)
 
-    # Register blueprints (routes)
-    from .routes.authors import authors_bp
-    from .routes.books import books_bp
-    from .routes.auth import auth_bp
+    @app.route("/")
+    def home():
+        return {"Authors API Project setup"}
 
+    #  Import ALL models (important for SQLAlchemy)
+    from app.models.author import Author
+    from app.models.books import Book
+    from app.models.companies import Company
+    from app.models.users import User
+
+    #  Import blueprints
+    from app.routes.auth import auth_bp
+    from app.routes.authors import authors_bp
+    from app.routes.books import books_bp
+
+    #  Register blueprints
+    app.register_blueprint(auth_bp)
     app.register_blueprint(authors_bp)
     app.register_blueprint(books_bp)
-    app.register_blueprint(auth_bp)
 
     return app
